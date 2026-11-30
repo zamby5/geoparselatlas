@@ -147,7 +147,7 @@ function vaz(){var c=$('dxV'),g=c.getContext('2d'),W=c.width,H=c.height,xs=X.xy.
 
 /* ── Kesit ── */
 function kBr(){var v=$('dxAx').value,c;if(v==='kl'||v==='ke'){if(!X.mass){say('Kütle eksenleri için önce kütle yerleştirin.',1);return null;}return v==='kl'?X.mass.th:X.mass.th+90;}
-  if(v==='o'){var a=num($('dxAo').value);if(a==null){say('Özel açı sayı olmalı.',1);return null;}return a;}
+  if(v==='o'){var ao=num($('dxAo').value);if(ao==null){say('Özel açı sayı olmalı.',1);return null;}return ao;}
   var b=0,bl=-1,i,a,q,dx,dy,l;for(i=0;i<X.xy.length;i++){a=X.xy[i];q=X.xy[(i+1)%X.xy.length];dx=q[0]-a[0];dy=q[1]-a[1];l=Math.sqrt(dx*dx+dy*dy);if(l>bl){bl=l;b=Math.atan2(dx,dy)/K;}}
   return v==='pl'?b:b+90;}
 function kesit(){var br=kBr();if(br==null)return;var ax=$('dxAx').value,c=(ax==='kl'||ax==='ke')&&X.mass?X.mass.c:PU.merkez(X.xy),d=[Math.sin(br*K),Math.cos(br*K)],
@@ -222,7 +222,7 @@ function walk(){if(WK)return;stopOrbit();say('Arazi kotu okunuyor…');var c0=X.
   ready().then(function(ok){if(!ok||elev(st,true)==null){say('Veri bulunamadı: arazi kotu alınamadığı için gezinti başlatılmadı.',1);return;}
     say('');var h=hud();h.style.display='block';$('dxP').style.display='none';
     WK={ll:st,yaw:mp.getBearing(),pitch:82,z:null,keys:{},t:performance.now(),sv:{c:mp.getCenter(),z:mp.getZoom(),b:mp.getBearing(),p:mp.getPitch()},drag:null};
-    ['dragPan','scrollZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate','touchPitch','boxZoom'].forEach(function(k){try{mp[k].disable();}catch(e){}});
+    ['dragPan','scrollZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate','touchPitch','boxZoom'].forEach(function(k){try{mp[k].disable();}catch(e){console.warn('[dp-3d-plus] '+k+' devre dışı bırakılamadı (bu MapLibre sürümünde olmayabilir)',e);}});
     WK.kd=function(e){if(/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code)){WK.keys[e.code]=1;e.preventDefault();}if(e.code==='Escape')walkStop();};
     WK.ku=function(e){delete WK.keys[e.code];};
     document.addEventListener('keydown',WK.kd);document.addEventListener('keyup',WK.ku);
@@ -243,8 +243,8 @@ function walkLoop(){if(!WK)return;if(!$('dp3d')){walkStop(true);return;}
   if(WK.z!=null){var fc=mp.getFreeCameraOptions();fc.position=maplibregl.MercatorCoordinate.fromLngLat(WK.ll,WK.z);fc.setPitchBearing(WK.pitch,WK.yaw);mp.setFreeCameraOptions(fc);}
   WK.raf=requestAnimationFrame(walkLoop);}
 function walkStop(quiet){if(!WK)return;var w=WK;WK=null;cancelAnimationFrame(w.raf);document.removeEventListener('keydown',w.kd);document.removeEventListener('keyup',w.ku);
-  try{mp.getCanvasContainer().removeEventListener('pointerdown',w.pd);}catch(e){}window.removeEventListener('pointermove',w.pm);window.removeEventListener('pointerup',w.pu);
-  ['dragPan','scrollZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate','touchPitch','boxZoom'].forEach(function(k){try{mp[k].enable();}catch(e){}});
+  try{mp.getCanvasContainer().removeEventListener('pointerdown',w.pd);}catch(e){console.warn('[dp-3d-plus] pointerdown dinleyicisi kaldırılamadı',e);}window.removeEventListener('pointermove',w.pm);window.removeEventListener('pointerup',w.pu);
+  ['dragPan','scrollZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate','touchPitch','boxZoom'].forEach(function(k){try{mp[k].enable();}catch(e){console.warn('[dp-3d-plus] '+k+' yeniden etkinleştirilemedi',e);}});
   var h=$('dxW');if(h)h.style.display='none';if(!quiet&&mp){try{mp.jumpTo({center:w.sv.c,zoom:w.sv.z,bearing:w.sv.b,pitch:w.sv.p});}catch(e){console.error('[dp-3d-plus] kamera geri yüklenemedi',e);}}}
 
 /* ── Başlatma ── */
